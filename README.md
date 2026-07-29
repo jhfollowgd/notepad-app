@@ -57,10 +57,26 @@ src/sections/AuthPage.tsx      登录注册页
 src/sections/ConnectDialog.tsx Supabase 连接设置弹窗
 src/sections/NoteCard.tsx      笔记卡片
 src/sections/NoteEditor.tsx    编辑弹窗
-src/App.tsx                页面主入口（鉴权网关）
+src/App.tsx                页面主入口（鉴权网关 + 笔记/相册导航）
+src/hooks/useMedia.ts      相册/媒体增删逻辑（云端 / 本地双模式）
+src/lib/idb.ts             本地模式下的 IndexedDB 媒体存储
+src/types/media.ts         相册/媒体类型定义
+src/sections/MediaLibrary.tsx 相册与媒体网格界面
 ```
+
+## 相册 / 媒体库
+
+顶部切换到「相册」标签即可使用：
+
+- **相册管理**：新建相册、删除相册（连同其中媒体一并删除）
+- **媒体上传**：支持照片与视频，可一次多选；未选具体相册时自动归入「未分类」
+- **媒体管理**：网格展示，单条删除（图片用 `<img>`，视频用 `<video>` 直接播放）
+- **双模式**：
+  - 已配置 Supabase → 文件存到 Storage 桶 `media`，元数据存 `albums` / `media` 表，按 `user_id` 隔离（RLS）
+  - 未配置 → 文件存浏览器 IndexedDB（二进制 Blob），刷新不丢失
 
 ## 安全说明
 
 - RLS 策略为用户级隔离：`auth.uid() = user_id`，每个用户只能读写自己的笔记。
+- 媒体桶 `media` 设为 public（读公开，便于 `<img>/<video>` 直接引用），写操作受 Storage 策略限制（只能操作自己 `user_id` 目录下的对象）。
 - anon key 是公开密钥，配合 RLS 使用是安全的；切勿在前端使用 service_role key。
